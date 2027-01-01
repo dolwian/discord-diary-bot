@@ -3,12 +3,15 @@ package com.github.dolwian.discorddiarybot;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.channel.concrete.Category;
 
 import java.util.EnumSet;
 
 public class ChannelService {
-    public void createPrivateChannel(Member creator, String name) {
+    public void createPrivateChannel(Member creator, String name, Long categoryId) {
         Guild guild = creator.getGuild();
+
+        Category category = guild.getCategoryById(categoryId);
 
         EnumSet<Permission> allowed = EnumSet.of(
                 Permission.VIEW_CHANNEL,
@@ -21,7 +24,7 @@ public class ChannelService {
                 Permission.MESSAGE_SEND
         );
 
-        guild.createTextChannel(name)
+        category.createTextChannel(name)
                 .addPermissionOverride(
                         guild.getPublicRole(),
                         null,

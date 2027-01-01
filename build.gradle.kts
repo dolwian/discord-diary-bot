@@ -18,6 +18,7 @@ dependencies {
 
     implementation("net.dv8tion:JDA:6.8.0")
     implementation("ch.qos.logback:logback-classic:1.6.9")
+    implementation("org.xerial:sqlite-jdbc:3.47.2.0")
 }
 
 application {

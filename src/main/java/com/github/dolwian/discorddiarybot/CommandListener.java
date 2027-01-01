@@ -13,15 +13,26 @@ public class CommandListener extends ListenerAdapter {
     public void onSlashCommandInteraction(
             SlashCommandInteractionEvent event
     ) {
-        if (!event.getName().equals("create")) {
-            return;
+        switch (event.getName()) {
+            case "create": {
+                String name = event.getOption("name").getAsString();
+
+                Long categoryId = GuildSettingsRepository.getCategoryId(event.getGuild().getIdLong());
+
+                channelService.createPrivateChannel(event.getMember(), name, categoryId);
+
+                event.reply("Создание канала запущено").setEphemeral(true).queue();
+                break;
+            }
+            case "set-category": {
+                Long categoryId = event.getOption("category").getAsChannel().getIdLong();
+
+                GuildSettingsRepository.updateCategory(event.getGuild().getIdLong(), categoryId);
+
+                event.reply("Категория установлена").setEphemeral(true).queue();
+                break;
+            }
         }
-
-        String name = event.getOption("name").getAsString();
-
-        channelService.createPrivateChannel(event.getMember(), name);
-
-        event.reply("Создание канала запущено").setEphemeral(true).queue();
     }
 
     @Override
