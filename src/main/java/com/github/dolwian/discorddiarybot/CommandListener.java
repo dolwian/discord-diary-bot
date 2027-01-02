@@ -1,9 +1,12 @@
 package com.github.dolwian.discorddiarybot;
 
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 
 public class CommandListener extends ListenerAdapter {
 
@@ -15,21 +18,55 @@ public class CommandListener extends ListenerAdapter {
     ) {
         switch (event.getName()) {
             case "create": {
-                String name = event.getOption("name").getAsString();
+                OptionMapping nameOption = event.getOption("name");
 
-                Long categoryId = GuildSettingsRepository.getCategoryId(event.getGuild().getIdLong());
+                if (nameOption == null) {
+                    event.reply("Название канала не может быть пустым.").setEphemeral(true).queue();
+                    break;
+                }
 
-                channelService.createPrivateChannel(event.getMember(), name, categoryId);
+                String name = nameOption.getAsString();
 
-                event.reply("Создание канала запущено").setEphemeral(true).queue();
+                Guild guild = event.getGuild();
+                Member member = event.getMember();
+
+                if (guild == null || member == null) {
+                    event.reply("Команду можно использовать только на сервере.").setEphemeral(true).queue();
+                    break;
+                }
+
+                Long categoryId = GuildSettingsRepository.getCategoryId(guild.getIdLong());
+
+                if (categoryId == null) {
+                    event.reply("Установите категорию перед созданием канала").setEphemeral(true).queue();
+                    break;
+                }
+
+                channelService.createPrivateChannel(member, name, categoryId);
+
+                event.reply("Создание канала запущено.").setEphemeral(true).queue();
                 break;
             }
             case "set-category": {
-                Long categoryId = event.getOption("category").getAsChannel().getIdLong();
+                OptionMapping category = event.getOption("category");
 
-                GuildSettingsRepository.updateCategory(event.getGuild().getIdLong(), categoryId);
+                if (category == null) {
+                    event.reply("Категория не найдена.").setEphemeral(true).queue();
+                    break;
+                }
 
-                event.reply("Категория установлена").setEphemeral(true).queue();
+                long categoryId = category.getAsChannel().getIdLong();
+
+                Guild guild = event.getGuild();
+
+                if (guild == null) {
+                    event.reply("Команду можно использовать только на сервере.").setEphemeral(true).queue();
+                    break;
+                }
+
+                GuildSettingsRepository.updateCategory(guild.getIdLong(), categoryId);
+
+                event.reply("Категория установлена.").setEphemeral(true).queue();
                 break;
             }
         }

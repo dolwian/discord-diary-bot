@@ -3,15 +3,17 @@ package com.github.dolwian.discorddiarybot;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.Permission;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.events.GenericEvent;
 import net.dv8tion.jda.api.events.session.ReadyEvent;
 import net.dv8tion.jda.api.hooks.EventListener;
 import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
 public class Main implements EventListener {
-    public static void main() throws InterruptedException {
+    static void main() throws InterruptedException {
         GuildSettingsRepository.create();
 
         String token = System.getenv("DISCORD_TOKEN");
@@ -36,16 +38,18 @@ public class Main implements EventListener {
                         Commands.slash(
                                 "set-category",
                                 "Установить категорию для создания каналов"
-                        ).addOption(
-                                OptionType.CHANNEL,
-                                "category",
-                                "Категория для создания каналов",
-                                true
+                        ).addOptions(
+                                new OptionData(
+                                        OptionType.CHANNEL,
+                                        "category",
+                                        "Категория для создания каналов",
+                                        true
+                                ).setChannelTypes(ChannelType.CATEGORY)
                         )
                                 .setDefaultPermissions(
                                         DefaultMemberPermissions.enabledFor(
                                                 Permission.MANAGE_SERVER
-                                                )
+                                        )
                                 )
                 ).queue();
     }

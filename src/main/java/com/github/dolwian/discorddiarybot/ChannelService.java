@@ -13,6 +13,10 @@ public class ChannelService {
 
         Category category = guild.getCategoryById(categoryId);
 
+        if (category == null) {
+            return;
+        }
+
         EnumSet<Permission> allowed = EnumSet.of(
                 Permission.VIEW_CHANNEL,
                 Permission.MESSAGE_SEND,

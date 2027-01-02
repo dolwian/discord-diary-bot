@@ -41,7 +41,7 @@ public class GuildSettingsRepository {
     }
 
     public static Long getCategoryId(long guildId) {
-        var sql = "SELECT guild_id, category_id FROM guild_settings WHERE guild_id = ?";
+        var sql = "SELECT category_id FROM guild_settings WHERE guild_id = ?";
 
         try (Connection conn = DriverManager.getConnection(URL);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -49,15 +49,20 @@ public class GuildSettingsRepository {
             pstmt.setLong(1, guildId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
-
-                if (rs.next()) {
-                    return rs.getLong("category_id");
+                if (!rs.next()) {
+                    return null;
                 }
+
+                long categoryId = rs.getLong("category_id");
+
+                if (rs.wasNull() || categoryId <= 0L) {
+                    return null;
+                }
+                return categoryId;
             }
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            throw new IllegalStateException("Failed to read category_id for guild", e);
         }
-        return null;
     }
 }
